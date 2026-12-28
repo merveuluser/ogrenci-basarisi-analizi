@@ -1,0 +1,13 @@
+Ders,Hipotez,Değişken,rho,p,Karar
+Matematik,H1,studytime,0.105,0.0367,DESTEKLENDİ
+Matematik,H2,failures,-0.361,"<0,0001",DESTEKLENDİ
+Matematik,H3,absences,0.018,0.7254,DESTEKLENMEDİ
+Portekizce,H1,studytime,0.275,"<0,0001",DESTEKLENDİ
+Portekizce,H2,failures,-0.448,"<0,0001",DESTEKLENDİ
+Portekizce,H3,absences,-0.159,"<0,0001",DESTEKLENDİ
+Matematik (G3>0),H1,studytime,0.11,0.0380,DESTEKLENDİ
+Matematik (G3>0),H2,failures,-0.299,"<0,0001",DESTEKLENDİ
+Matematik (G3>0),H3,absences,-0.244,"<0,0001",DESTEKLENDİ
+Portekizce (G3>0),H1,studytime,0.264,"<0,0001",DESTEKLENDİ
+Portekizce (G3>0),H2,failures,-0.431,"<0,0001",DESTEKLENDİ
+Portekizce (G3>0),H3,absences,-0.214,"<0,0001",DESTEKLENDİ

@@ -1,0 +1,13 @@
+Ders,Senaryo,Model,MAE,RMSE,R²
+Matematik,"A: G1, G2 dahil",Ortalama (temel),3.436 ± 0.558,4.550 ± 0.545,-0.019 ± 0.019
+Matematik,"A: G1, G2 dahil",Ridge regresyon,1.356 ± 0.172,2.017 ± 0.284,0.794 ± 0.051
+Matematik,"A: G1, G2 dahil",Rastgele orman,0.984 ± 0.195,1.533 ± 0.465,0.876 ± 0.067
+Matematik,"B: G1, G2 hariç",Ortalama (temel),3.436 ± 0.558,4.550 ± 0.545,-0.019 ± 0.019
+Matematik,"B: G1, G2 hariç",Ridge regresyon,3.388 ± 0.395,4.389 ± 0.332,0.026 ± 0.205
+Matematik,"B: G1, G2 hariç",Rastgele orman,2.865 ± 0.445,3.817 ± 0.529,0.276 ± 0.121
+Portekizce,"A: G1, G2 dahil",Ortalama (temel),2.409 ± 0.274,3.201 ± 0.468,-0.026 ± 0.035
+Portekizce,"A: G1, G2 dahil",Ridge regresyon,0.825 ± 0.128,1.263 ± 0.339,0.836 ± 0.062
+Portekizce,"A: G1, G2 dahil",Rastgele orman,0.807 ± 0.109,1.232 ± 0.331,0.839 ± 0.070
+Portekizce,"B: G1, G2 hariç",Ortalama (temel),2.409 ± 0.274,3.201 ± 0.468,-0.026 ± 0.035
+Portekizce,"B: G1, G2 hariç",Ridge regresyon,1.988 ± 0.193,2.734 ± 0.346,0.242 ± 0.098
+Portekizce,"B: G1, G2 hariç",Rastgele orman,2.010 ± 0.149,2.719 ± 0.370,0.243 ± 0.143

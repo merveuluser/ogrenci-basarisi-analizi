@@ -1,0 +1,294 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,turkish,shorthands=off]{babel}
+\usepackage{cite,amsmath,graphicx,booktabs,array,url,microtype}
+\usepackage[hidelinks]{hyperref}
+% IEEE başlıklarındaki küçük büyük harflerde Türkçe "i" noktasını korur.
+\makeatletter
+\DeclareRobustCommand{\tri}{\def\tri@sc{sc}\ifx\f@shape\tri@sc{\accent10 i}\else i\fi}
+\pdfstringdefDisableCommands{\def\tri{i}}
+\makeatother
+\graphicspath{{sekiller/}}
+\addto\captionsturkish{\renewcommand{\figurename}{Şekil}\renewcommand{\tablename}{TABLO}\renewcommand{\refname}{Kaynakça}\renewcommand{\abstractname}{Özet}\renewcommand{\IEEEkeywordsname}{Anahtar Kelimeler}}
+\newcommand{\kod}[1]{\texttt{\small #1}}
+\hyphenation{Portekizce Matematik}
+
+\begin{document}
+\title{Ortaöğretim Öğrencilerinde Akademik Başarıyı Etkileyen Faktörlerin İstatistiksel Analizi ve Makine Öğrenmesi ile Tahmini}
+\author{\IEEEauthorblockN{Merve Uluser}
+\IEEEauthorblockA{Bilgisayar Programcılığı (Uzaktan Öğretim)\\
+Marmara Üniversitesi, İstanbul, Türkiye\\
+Öğrenci No: 361525088}}
+\maketitle
+
+\begin{abstract}
+Bu çalışmada ortaöğretim öğrencilerinin dönem sonu notu ile çalışma süresi, geçmiş ders başarısızlığı ve devamsızlık arasındaki ilişkilere bakılmış, öğrencinin dersi geçip geçmeyeceğinin önceden ne kadar tahmin edilebildiği araştırılmıştır. Veri olarak, herkese açık UCI Student Performance setindeki Matematik ($n=395$) ve Portekizce ($n=649$) kayıtları kullanılmıştır. Hipotezler Spearman sıra korelasyonuyla sınanmıştır. Tahmin için lojistik regresyon, karar ağacı ve rastgele orman 10 katlı çapraz doğrulamayla karşılaştırılmıştır. İki derste de notla en güçlü ilişkisi olan değişken geçmiş başarısızlıktır ($\rho=-0{,}36$ ve $\rho=-0{,}45$). Önceki dönem notları modele verildiğinde geçme durumu iki derste de \%92,9 doğrulukla tahmin edilmiştir. Bu notlar olmadan doğruluk, herkesi geçti sayan temel modelin çok az üstünde kalmıştır. Portekizcede sınıf ağırlığı kullanmak lojistik regresyonun dengeli doğruluğunu 0,62'den 0,74'e çıkarmıştır. Kod, PyTest ile yazılan sekiz senaryoyla sınanmış, 18 testin hepsi geçmiştir.
+\end{abstract}
+\begin{IEEEkeywords}
+eğitsel veri madenciliği, öğrenci başarısı, sınıflandırma, sınıf dengesizliği, yazılım testi, PyTest
+\end{IEEEkeywords}
+
+\begin{otherlanguage}{english}
+\renewcommand{\abstractname}{Abstract}
+\begin{abstract}
+We looked at how study time, past class failures and absences relate to the final grades of secondary school students, and at how well a pass or fail can be predicted beforehand. The data are the open UCI Student Performance records for Mathematics ($n=395$) and Portuguese ($n=649$). Hypotheses were tested with Spearman correlation, and three classifiers were compared using 10-fold cross-validation. In both courses past failures had the strongest correlation with the final grade ($\rho=-0.36$ and $\rho=-0.45$). When earlier period grades were available, the best model was 92.9\% accurate in both courses. Without those grades it was only slightly better than always predicting a pass. Class weighting raised the balanced accuracy of logistic regression in Portuguese from 0.62 to 0.74. The code was checked with eight PyTest scenarios, and all 18 tests passed.
+\end{abstract}
+\end{otherlanguage}
+
+\section{G{\tri}r{\tri}ş}
+Bir dersten kalan öğrenci zaman kaybeder, okul da o öğrenci için yeniden kaynak ayırır. Zorlanan öğrenci dönem bitmeden fark edilirse danışmanlık ve destek zamanında planlanabilir. Bunun için iki şeyi bilmek gerekir: Başarıyla hangi etkenler ilişkili ve notlar henüz ortada yokken tahmin ne kadar tutuyor?
+
+Araştırma sorusu şöyledir: \emph{Haftalık çalışma süresi, geçmiş ders başarısızlığı ve devamsızlık ile dönem sonu notu (G3) arasında ilişki var mıdır ve öğrenciye ait değişkenler dersi geçip geçmeyeceğini önceden tahmin etmeye yeter mi?} Üç hipotez sınanmıştır. Her birinin sıfır hipotezi, değişken ile G3 arasında ilişki olmadığıdır.
+\begin{itemize}
+\item H1: Haftalık çalışma süresi ile G3 arasında pozitif ilişki vardır.
+\item H2: Geçmiş başarısızlık sayısı ile G3 arasında negatif ilişki vardır.
+\item H3: Devamsızlık ile G3 arasında negatif ilişki vardır.
+\end{itemize}
+
+Vize raporunda yalnızca Matematik dersi incelenmiş, temel modeller denenmişti. Bu makalede Portekizce dersi de analize katılmıştır. Sınıf ağırlığı, hiperparametre ayarı ve notun sayısal tahmini yenidir. Kod bir Python modülüne taşınmış ve testleri yazılmıştır.
+
+\section{İlg{\tri}l{\tri} Çalışmalar}
+Eğitsel veri madenciliği, okullarda ve çevrimiçi derslerde biriken veriden öğrenmeyle ilgili bilgi çıkarmaya çalışır. Alanda kullanılan yöntemleri Romero ve Ventura iki ayrı derlemede anlatır \cite{romero2010,romero2020}. Shahiri vd. \cite{shahiri2015} ise başarı tahmininde hangi değişkenlerin ve yöntemlerin kullanıldığını derlemiştir.
+
+Bu projedeki veri setini Cortez ve Silva \cite{cortez2008} oluşturmuştur. Yazarlar karar ağacı, rastgele orman, yapay sinir ağı ve destek vektör makinesini, önceki notların girdide olduğu ve olmadığı durumlarda karşılaştırmış; birinci ya da ikinci dönem notu biliniyorsa tahminin iyi sonuç verdiğini bildirmiştir. Bu makaledeki iki senaryo o çalışmadan alınmıştır.
+
+Türkiye'de Yağcı \cite{yagci2022}, 1854 üniversite öğrencisinin final notunu ara sınav notlarından \%70-75 doğrulukla sınıflandırmıştır. Aydın \cite{aydin2025} 145 öğrencilik bir veri setiyle çalışmış ve özellik seçiminden sonra doğruluğun arttığını göstermiştir. Zilyas ve Yılmaz \cite{zilyas2023} ortaokul öğrencilerine uyguladıkları anketin verisiyle altı regresyon yöntemini karşılaştırmıştır. H3 ise Credé vd. \cite{crede2010} tarafından yapılan meta-analize dayanır; bu çalışmada üniversitede derse devam ile notlar arasında güçlü bir ilişki bulunmuştur.
+
+\section{Yöntem}
+\subsection{Veri Seti}
+Veri, Portekiz'deki iki ortaöğretim okulunun kayıtlarından ve öğrenci anketlerinden derlenmiştir \cite{uci}. CC BY 4.0 lisanslıdır. Her derste 33 değişken vardır, eksik değer yoktur. G1 ve G2 dönem notlarını, G3 dönem sonu notunu gösterir; notlar 0 ile 20 arasındadır ve geçme notu 10'dur. Bu çalışma için kimseden yeni veri toplanmamıştır. Tablo~\ref{tab:betimsel} temel değişkenleri özetler.
+
+\begin{table}[t]
+\caption{Bet{\tri}msel İstat{\tri}st{\tri}kler (Ortalama $\pm$ Standart Sapma)}
+\label{tab:betimsel}
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Değişken} & \textbf{Matematik} & \textbf{Portekizce}\\
+\midrule
+Öğrenci sayısı & 395 & 649\\
+Çalışma süresi (1-4) & 2,04 $\pm$ 0,84 & 1,93 $\pm$ 0,83\\
+Geçmiş başarısızlık (0-3) & 0,33 $\pm$ 0,74 & 0,22 $\pm$ 0,59\\
+Devamsızlık & 5,71 $\pm$ 8,00 & 3,66 $\pm$ 4,64\\
+G3 & 10,42 $\pm$ 4,58 & 11,91 $\pm$ 3,23\\
+Geçme oranı & \%67,1 & \%84,6\\
+G3 = 0 olan öğrenci & 38 & 15\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hipotez Testleri}
+Değişkenlerin bir kısmı sıralı ölçektedir ve G3 normal dağılmaz. Bu yüzden Spearman sıra korelasyonu seçilmiştir ($\alpha=0{,}05$). Bir hipotezin desteklenmiş sayılması için $p<\alpha$ olması ve ilişkinin beklenen yönde çıkması gerekir. G3 notu 0 olan öğrencilerin hepsinde devamsızlık da 0 görünmektedir. Bu öğrenciler sınava girmemiş ya da okuldan ayrılmış olabilir. Testler bu nedenle bir kez de onlar olmadan yapılmıştır.
+
+\subsection{Tahmin Modelleri}
+Hedef değişken, $G3\geq 10$ ise 1 (geçti), değilse 0'dır. Senaryo A'da G1 ve G2 modele verilir. Senaryo B'de verilmez, yani önceki notların bilinmediği durum denenir. Dört model karşılaştırılmıştır: herkesi çoğunluk sınıfına koyan temel model, lojistik regresyon, derinliği 4 olan karar ağacı ve 300 ağaçlı rastgele orman. Hepsi scikit-learn \cite{sklearn} ile kurulmuştur. Kategorik değişkenler one-hot kodlanmış, sayısal değişkenler standartlaştırılmıştır. Bu dönüşümler her katta yalnızca eğitim verisinden öğrenildiği için test verisinden modele bilgi sızmaz.
+
+Geçen öğrenci sayısı kalanlardan çok fazladır ve bu durumda doğruluk yanıltabilir. Doğruluğun yanında dengeli doğruluk (iki sınıfın duyarlılıklarının ortalaması) ve makro F1 de bu yüzden verilmiştir. Modeller, az görülen sınıfa daha çok ağırlık verilerek bir kez daha eğitilmiştir. Senaryo B'de rastgele ormanın en büyük derinliği (3, 6, sınırsız) ve yapraktaki en az örnek sayısı (1, 5) iç içe çapraz doğrulamayla (dışta 10, içte 5 kat) ayarlanmıştır. Notun kendisini tahmin etmek için Ridge regresyonu ile rastgele orman regresyonu kullanılmış, sonuçlar her öğrenciye ortalama notu veren bir temel modelle karşılaştırılmıştır.
+
+\section{S{\tri}stem Tasarımı}
+Vizede çizilen üç UML diyagramı projenin son hâline göre yenilenmiştir. Kullanım durumu diyagramına (Şekil~\ref{fig:usecase}) iki dersin karşılaştırılması, regresyon, sınıf ağırlığı ile hiperparametre ayarı ve yazılım testi eklenmiştir. Sınıf diyagramı (Şekil~\ref{fig:sinif}) artık kodun gerçek yapısını gösterir: Analiz fonksiyonları \kod{ogrenci\_analiz} modülündedir; notebook, final betiği ve testler bu modülü çağırır. İş akışı, veri doğrulamadan GitHub'a göndermeye kadar Şekil~\ref{fig:aktivite}'te verilmiştir.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{use_case_diyagrami}
+\caption{Güncellenmiş kullanım durumu (use case) diyagramı.}\label{fig:usecase}
+\end{figure}
+\begin{figure}[t]
+\centering\includegraphics[width=0.92\columnwidth]{sinif_diyagrami}
+\caption{Güncellenmiş sınıf (class) diyagramı.}\label{fig:sinif}
+\end{figure}
+\begin{figure}[t]
+\centering\includegraphics[width=0.86\columnwidth]{aktivite_diyagrami}
+\caption{Güncellenmiş aktivite (activity) diyagramı.}\label{fig:aktivite}
+\end{figure}
+
+\section{Bulgular}
+\subsection{Hipotez Testleri}
+Sonuçlar Tablo~\ref{tab:hipotez} ve Şekil~\ref{fig:hipotez}'tedir. H1 ve H2 iki derste de desteklenmiştir. Çalışma süresinin notla ilişkisi Matematikte zayıf ($\rho=0{,}11$), Portekizcede biraz daha güçlüdür ($\rho=0{,}28$). Üç değişken arasında en güçlü ilişki iki derste de geçmiş başarısızlıktadır. H3 Portekizcede desteklenmiş, Matematikte desteklenmemiştir ($p=0{,}73$). G3 notu 0 olan öğrenciler çıkarılınca Matematikte de beklenen negatif ilişki görülür ($\rho=-0{,}24$).
+
+\begin{table}[t]
+\caption{H{\tri}potez Testler{\tri} (Spearman $\rho$)}
+\label{tab:hipotez}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccl}
+\toprule
+\textbf{Örneklem} & \textbf{Hip.} & $\boldsymbol{\rho}$ & $\boldsymbol{p}$ & \textbf{Karar}\\
+\midrule
+Matematik & H1 & 0,105 & 0,037 & Desteklendi\\
+($n=395$) & H2 & $-$0,361 & $<$0,001 & Desteklendi\\
+ & H3 & 0,018 & 0,725 & Desteklenmedi\\
+\midrule
+Portekizce & H1 & 0,275 & $<$0,001 & Desteklendi\\
+($n=649$) & H2 & $-$0,448 & $<$0,001 & Desteklendi\\
+ & H3 & $-$0,159 & $<$0,001 & Desteklendi\\
+\midrule
+Matematik, G3$>$0 & H1 & 0,110 & 0,038 & Desteklendi\\
+($n=357$) & H2 & $-$0,299 & $<$0,001 & Desteklendi\\
+ & H3 & $-$0,244 & $<$0,001 & Desteklendi\\
+\midrule
+Portekizce, G3$>$0 & H1 & 0,264 & $<$0,001 & Desteklendi\\
+($n=634$) & H2 & $-$0,431 & $<$0,001 & Desteklendi\\
+ & H3 & $-$0,214 & $<$0,001 & Desteklendi\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{07_iki_ders_hipotez}
+\caption{İki derste H1, H2 ve H3 değişkenlerinin G3 ile korelasyonu (tüm örneklem).}\label{fig:hipotez}
+\end{figure}
+
+\subsection{Geçme Durumunun Tahmini}
+Senaryo A'da lojistik regresyon iki derste de 0,929 doğruluğa ulaşmıştır (Tablo~\ref{tab:sinif}). Senaryo B'de en iyi doğruluk Matematikte 0,694, Portekizcede 0,851'dir. Temel model hiçbir şey öğrenmeden 0,671 ve 0,846 aldığı için bu kazanç küçüktür.
+
+\begin{table}[t]
+\caption{Sınıflandırma Sonuçları (10 Kat Ortalaması, Ağırlıksız)}
+\label{tab:sinif}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Matematik}} & \multicolumn{2}{c}{\textbf{Portekizce}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+\textbf{Sen.} & \textbf{Model} & Doğr. & M-F1 & Doğr. & M-F1\\
+\midrule
+A, B & Temel model & 0,671 & 0,401 & 0,846 & 0,458\\
+\midrule
+A & Lojistik regresyon & \textbf{0,929} & \textbf{0,919} & \textbf{0,929} & \textbf{0,857}\\
+A & Karar ağacı & 0,891 & 0,876 & 0,921 & 0,839\\
+A & Rastgele orman & 0,909 & 0,895 & 0,920 & 0,822\\
+\midrule
+B & Lojistik regresyon & 0,673 & 0,588 & 0,849 & 0,634\\
+B & Karar ağacı & \textbf{0,694} & \textbf{0,615} & 0,838 & \textbf{0,644}\\
+B & Rastgele orman & \textbf{0,694} & 0,568 & \textbf{0,851} & 0,568\\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize Doğr.: doğruluk; M-F1: makro F1.}
+\end{tabular}
+\end{table}
+
+\subsection{Sınıf Ağırlığı ve Hiperparametre Ayarı}
+Senaryo B'de sınıf ağırlığı kullanılınca üç modelin de dengeli doğruluğu iki derste artmıştır (Şekil~\ref{fig:agirlik}). Artış Portekizcede daha büyüktür; lojistik regresyon 0,616'dan 0,741'e çıkmıştır. Bunun bir bedeli var: Aynı modelin doğruluğu 0,849'dan 0,769'a inmiştir. Model kalan öğrencilerin daha fazlasını bulur, ama geçecek bazı öğrencileri de riskli sayar.
+
+Hiperparametre ayarı (Tablo~\ref{tab:ayar}) Portekizcede dengeli doğruluğu 0,695'ten 0,758'e çıkarmıştır. Matematikte işe yaramamış, değer 0,621'den 0,606'ya düşmüştür.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{05_sinif_agirligi}
+\caption{Senaryo B'de sınıf ağırlığının dengeli doğruluğa etkisi.}\label{fig:agirlik}
+\end{figure}
+
+\begin{table}[t]
+\caption{Senaryo B: Dengel{\tri} Rastgele Ormanda H{\tri}perparametre Ayarı}
+\label{tab:ayar}
+\centering
+\begin{tabular}{llccc}
+\toprule
+\textbf{Ders} & \textbf{Model} & \textbf{Doğr.} & \textbf{Dengeli} & \textbf{M-F1}\\
+\midrule
+Matematik & Varsayılan & 0,673 & 0,621 & 0,619\\
+ & Ayarlı & 0,653 & 0,606 & 0,603\\
+Portekizce & Varsayılan & 0,851 & 0,695 & 0,697\\
+ & Ayarlı & 0,777 & 0,758 & 0,678\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Değişken Önemi}
+Matematik dersinde, Senaryo B için permütasyon önemine bakılmıştır (Şekil~\ref{fig:onem}). Geçmiş başarısızlık sütunu karıştırıldığında dengeli doğruluk ortalama 0,08 düşer. Diğer değişkenlerin hiçbirinde bu düşüş 0,01 dolayını aşmaz. H2 sonucu da aynı yöndedir.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{04_degisken_onemi}
+\caption{Senaryo B'de en önemli on değişken (Matematik).}\label{fig:onem}
+\end{figure}
+
+\subsection{Notun Sayısal Tahmini}
+Senaryo A'da rastgele ormanın ortalama mutlak hatası (MAE) Matematikte 0,98, Portekizcede 0,81 puandır (Tablo~\ref{tab:regresyon}). Önceki notlar çıkarılınca hata 2,87 ve 2,01 puana yükselir. Bu durumda model nottaki değişimin yaklaşık dörtte birini açıklar ($R^2$ 0,28 ve 0,24).
+
+\begin{table}[t]
+\caption{G3 Notunun Sayısal Tahm{\tri}n{\tri} (10 Kat Ortalaması)}
+\label{tab:regresyon}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Matematik}} & \multicolumn{3}{c}{\textbf{Portekizce}}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\textbf{Sen.} & \textbf{Model} & MAE & RMSE & $R^2$ & MAE & RMSE & $R^2$\\
+\midrule
+A, B & Ortalama & 3,44 & 4,55 & $-$0,02 & 2,41 & 3,20 & $-$0,03\\
+A & Ridge & 1,36 & 2,02 & 0,79 & 0,83 & 1,26 & 0,84\\
+A & R. orman & 0,98 & 1,53 & 0,88 & 0,81 & 1,23 & 0,84\\
+B & Ridge & 3,39 & 4,39 & 0,03 & 1,99 & 2,73 & 0,24\\
+B & R. orman & 2,87 & 3,82 & 0,28 & 2,01 & 2,72 & 0,24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Yazılım Test{\tri}}
+\subsection{Araç ve Test Teknikleri}
+Test aracı olarak PyTest \cite{pytest} seçilmiştir, çünkü kod Python ile yazılmıştır ve projenin bir arayüzü yoktur. PyTest, bir fonksiyonun beklenen sonucu verip vermediğini her değişiklikten sonra otomatik olarak denetler. Projede \kod{assert} ifadeleri, aynı testi farklı girdilerle çalıştıran parametreleştirme, ortak veriyi bir kez hazırlayan \kod{fixture} yapısı ve HTML rapor eklentisi kullanılmıştır. Selenium ve Katalon Studio web arayüzlerini, Postman ve JMeter web servislerini sınamaya yarar. Analiz ileride bir web uygulamasına dönüşürse, örneğin risk tahmini gösteren bir ekranın testinde bu araçlar kullanılabilir.
+
+TS1, TS2, TS3 ve TS4 birim testidir, her biri tek bir fonksiyona bakar. TS1 ve TS2'de kara kutu yaklaşımı izlenmiş, girdiler sınır değerlere ve denklik sınıflarına göre seçilmiştir. TS3 beyaz kutu testidir ve hipotez kararını veren fonksiyonun bütün dallarından geçer. Veri yükleme, doğrulama ve ön işlemenin birlikte çalışması entegrasyon testleriyle (TS5, TS6), analizin baştan sona çalışması sistem testleriyle (TS7, TS8) denetlenmiştir.
+
+\subsection{Senaryolar ve Sonuçlar}
+Tablo~\ref{tab:test} her senaryonun beklenen ve gerçekleşen sonucunu verir. Sekiz senaryo, parametrelerle birlikte 18 ayrı testten oluşur. Testler yaklaşık 7 saniyede geçmiştir; raporun ekran görüntüsü Şekil~\ref{fig:pytest}'dedir.
+
+\begin{table*}[t]
+\caption{PyTest Test Senaryoları, Beklenen ve Gerçekleşen Sonuçlar}
+\label{tab:test}
+\centering
+\begin{tabular}{l>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.9cm}l}
+\toprule
+\textbf{No} & \textbf{Tür} & \textbf{Girdi / işlem} & \textbf{Beklenen} & \textbf{Gerçekleşen} & \textbf{Durum}\\
+\midrule
+TS1 & Birim, kara kutu & G3 = 0, 9, 10, 11, 20 & Etiket: 0, 0, 1, 1, 1 & 0, 0, 1, 1, 1 & Geçti (5/5)\\
+TS2 & Birim, kara kutu & G3 = $-1$ ve 21 & \kod{ValueError} & \kod{ValueError} & Geçti (2/2)\\
+TS3 & Birim, beyaz kutu & Beş farklı ($\rho$, $p$, yön) ve geçersiz yön & Doğru karar; geçersiz yönde \kod{ValueError} & Beklenenle aynı & Geçti (6/6)\\
+TS4 & Birim & Senaryo B özellikleri & G1, G2 ve G3 girdide yok & Yok & Geçti (1/1)\\
+TS5 & Entegrasyon & 3 satırlık karma veri & $3\times5$ matris, ortalama 0 & $3\times5$, ortalama 0 & Geçti (1/1)\\
+TS6 & Entegrasyon & CSV dosyaları ve sütunu silinmiş veri & (395, 33), (649, 33); eksik sütunda \kod{ValueError} & Beklenenle aynı & Geçti (1/1)\\
+TS7 & Sistem & Matematik verisi & Geçme oranı 0,671; H2 için $\rho=-0{,}361$; H3 desteklenmedi & Beklenenle aynı & Geçti (1/1)\\
+TS8 & Sistem & Uçtan uca modelleme (5 kat) & Lojistik regresyon temel modeli en az 0,15 geçer & Koşul sağlandı & Geçti (1/1)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{pytest_raporu}
+\caption{PyTest HTML raporunun ekran görüntüsü: 18 testin tamamı geçti.}\label{fig:pytest}
+\end{figure}
+
+Testlerin gerçekten hata yakalayıp yakalamadığını görmek için koda bilerek iki hata konmuştur. Geçme koşulundaki $\geq$ işareti $>$ yapıldığında TS1 ve TS7 başarısız olmuştur. G2 notu Senaryo B'ye sızdırıldığında ise TS4 hatayı bulmuştur. Testler modüldeki satırların \%72'sini çalıştırır. Dışarıda kalanlar başlıca UCI'den indirme, hiperparametre ayarı ve regresyon fonksiyonlarıdır.
+
+\section{Tartışma}
+Önceki notların tahminde belirleyici olması, Cortez ve Silva'nın \cite{cortez2008} sonucuyla uyuşur. Yine de Senaryo A'daki yüksek doğruluğa temkinli bakmak gerekir. G2 belli olduğunda dönemin büyük kısmı geçmiştir ve öğrenciye yardım etmek için az zaman kalmıştır. Erken uyarıda asıl işe yarayacak olan Senaryo B'dir, orada da öğrencinin özellikleri tek başına az şey söyler.
+
+Doğruluk oranı burada yanıltıcı olabilir. Portekizcede herkese geçti diyen bir model \%84,6 doğruluk alır ama kalan tek bir öğrenciyi bile bulamaz. Amaç kalan öğrenciyi bulmaksa sınıf ağırlığı kullanmak daha uygundur. Karşılığında bazı öğrenciler boş yere riskli görünür; bunun kabul edilip edilmeyeceği okulun kaç öğrenciye destek verebildiğine bağlıdır.
+
+Matematikte devamsızlık ile not arasındaki negatif ilişki, ancak G3 notu 0 olan öğrenciler çıkarılınca görülmüştür. Çıkarılacak grup sonuca bakılarak seçildiği için bu ikinci analiz keşif amaçlıdır, H3'ü doğrulamaz. Bulunan korelasyonlar Credé vd. \cite{crede2010} tarafından bildirilen ilişkiden zayıftır, ancak o çalışma üniversite öğrencileriyle ilgilidir.
+
+Çalışmanın sınırları da var. Veri iki Portekiz okulundan ve 2005-2006 öğretim yılından geldiği için sonuçlar Türkiye'ye doğrudan genellenemez. Değişkenlerin bir kısmı öğrencilerin kendi beyanıdır. Korelasyon nedensellik göstermez. Birden çok hipotez sınandığı hâlde çoklu karşılaştırma düzeltmesi yapılmamıştır; Matematikte H1 için bulunan $p=0{,}037$ bu yüzden zayıf bir kanıttır. Sonuçlar çapraz doğrulama katları arasında da oynamaktadır, özellikle Matematikte modeller arasındaki küçük farklara fazla anlam yüklememek gerekir.
+
+\section{Sonuç}
+Geçmiş ders başarısızlığı, iki derste de dönem sonu notuyla en güçlü ilişkisi olan değişkendir. Daha çok çalışan öğrencilerin notu genelde daha yüksektir, ama bu ilişki Matematikte zayıftır. Önceki dönem notları biliniyorsa geçme durumu \%92,9 doğrulukla tahmin edilebilir; bilinmiyorsa tahmin zorlaşır. Sınıf ağırlığı kullanıldığında kalan öğrencilerin daha fazlası bulunur. Test paketi vize bulgularını aynı değerlerle yeniden üretmiştir. Bundan sonra aynı analiz Türkiye'den güncel bir veriyle yapılabilir ve modelin karar eşiği okulun destek verebileceği öğrenci sayısına göre seçilebilir.
+
+\section*{Kod ve Ver{\tri} Er{\tri}ş{\tri}m{\tri}}
+Kaynak kod, notebook, testler ve sonuç dosyaları:\\ \url{https://github.com/merveuluser/ogrenci-basarisi-analizi}
+
+\section*{Yapay Zekâ Kullanımı Beyanı}
+Kodun, testlerin, diyagramların ve makale taslağının hazırlanmasında, metnin dilinin düzenlenmesinde yapay zekâ destekli bir asistandan (Claude, Anthropic) yararlanılmıştır. Sayısal sonuçlar kod çalıştırılarak elde edilmiştir.
+
+\begin{thebibliography}{00}
+\bibitem{romero2010} C. Romero and S. Ventura, ``Educational data mining: A review of the state of the art,'' \emph{IEEE Trans. Syst., Man, Cybern. C, Appl. Rev.}, vol. 40, no. 6, pp. 601--618, 2010, doi: 10.1109/TSMCC.2010.2053532.
+\bibitem{romero2020} C. Romero and S. Ventura, ``Educational data mining and learning analytics: An updated survey,'' \emph{WIREs Data Mining Knowl. Discov.}, vol. 10, no. 3, Art. no. e1355, 2020, doi: 10.1002/widm.1355.
+\bibitem{shahiri2015} A. M. Shahiri, W. Husain, and N. A. Rashid, ``A review on predicting student's performance using data mining techniques,'' \emph{Procedia Comput. Sci.}, vol. 72, pp. 414--422, 2015, doi: 10.1016/j.procs.2015.12.157.
+\bibitem{cortez2008} P. Cortez and A. M. G. Silva, ``Using data mining to predict secondary school student performance,'' in \emph{Proc. 5th Annu. Future Bus. Technol. Conf. (FUBUTEC)}, Porto, Portugal, 2008, pp. 5--12.
+\bibitem{yagci2022} M. Yağcı, ``Educational data mining: Prediction of students' academic performance using machine learning algorithms,'' \emph{Smart Learn. Environ.}, vol. 9, Art. no. 11, 2022, doi: 10.1186/s40561-022-00192-z.
+\bibitem{aydin2025} F. Aydın, ``Prediction of academic success and selection of effective features with machine learning,'' \emph{Bartın Univ. J. Fac. Educ.}, vol. 14, no. 1, pp. 181--195, 2025, doi: 10.14686/buefad.1390209.
+\bibitem{zilyas2023} D. Zilyas ve A. Yılmaz, ``Makine öğrenmesi yöntemleri ile eğitim başarısının tahmini modeli,'' \emph{Dicle Üniv. Mühendislik Fak. Mühendislik Derg.}, c. 14, s. 3, ss. 437--447, 2023, doi: 10.24012/dumf.1322273.
+\bibitem{crede2010} M. Credé, S. G. Roch, and U. M. Kieszczynka, ``Class attendance in college: A meta-analytic review of the relationship of class attendance with grades and student characteristics,'' \emph{Rev. Educ. Res.}, vol. 80, no. 2, pp. 272--295, 2010, doi: 10.3102/0034654310362998.
+\bibitem{uci} P. Cortez, ``Student Performance,'' UCI Machine Learning Repository, 2008, doi: 10.24432/C5TG7T.
+\bibitem{sklearn} F. Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{pytest} pytest-dev, ``pytest documentation.'' [Çevrimiçi]. Erişim: \url{https://docs.pytest.org}. Erişim tarihi: 28 Aralık 2026.
+\end{thebibliography}
+\end{document}

@@ -1,14 +1,16 @@
-# Ortaöğretim Öğrencilerinde Akademik Başarıyı Etkileyen Faktörler
+# Ortaöğretim öğrencilerinde akademik başarıyı etkileyen faktörler
 
-**Ders:** Araştırma Yöntem ve Teknikleri (2026–2027 Güz) · Marmara Üniversitesi, Bilgisayar Programcılığı (Uzaktan Öğretim)
-**Hazırlayan:** Merve Uluser
-**Aşama:** Vize. Proje sürüyor; bu depo dönem boyunca güncellenecek.
+Marmara Üniversitesi Bilgisayar Programcılığı (Uzaktan Öğretim) programında, 2026-2027 güz dönemi Araştırma Yöntem ve Teknikleri dersi için hazırladığım final projesi. Makalenin PDF'i [`makale/makale.pdf`](makale/makale.pdf) dosyasında.
+
+Merve Uluser
+
+[![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/merveuluser/ogrenci-basarisi-analizi/blob/main/analiz/ogrenci_basarisi_analiz.ipynb)
 
 ## Problem
-Öğrenci başarısızlığı hem öğrenci hem de okul açısından maliyetli bir sorundur. Başarısızlık riski taşıyan öğrencilerin erken fark edilmesi, danışmanlık ve destek hizmetlerinin zamanında planlanmasına yardımcı olabilir. Ancak hangi demografik, sosyal ve okulla ilgili etkenlerin başarıyla daha güçlü ilişkili olduğu ve önceki dönem notları bilinmeden başarının ne ölçüde tahmin edilebileceği açık değildir.
+Bir öğrencinin dersten kalma riski erken fark edilirse danışmanlık ve destek de zamanında planlanabilir. Bunun için başarıyla hangi etkenlerin ilişkili olduğunu ve önceki dönem notları bilinmeden başarının ne kadar tahmin edilebildiğini bilmek gerekiyor.
 
 ## Araştırma sorusu
-Ortaöğretim öğrencilerinde haftalık çalışma süresi, geçmiş ders başarısızlığı, devamsızlık ve aile/sosyal etkenler ile dönem sonu notu (G3) arasında ilişki var mıdır? Bu değişkenler öğrencinin dersi geçip geçmeyeceğini önceden tahmin etmeye yeterli midir?
+Ortaöğretim öğrencilerinde haftalık çalışma süresi, geçmiş ders başarısızlığı ve devamsızlık ile dönem sonu notu (G3) arasında ilişki var mı? Öğrenciye ait değişkenler dersi geçip geçmeyeceğini önceden tahmin etmeye yeter mi?
 
 ### Alt problemler
 1. Öğrencilerin dönem sonu notlarının ve geçme oranlarının dağılımı nasıldır?
@@ -23,51 +25,89 @@ Ortaöğretim öğrencilerinde haftalık çalışma süresi, geçmiş ders başa
 | H2 | Geçmiş başarısızlık sayısı ile G3 arasında negatif ilişki vardır. | İlişki yoktur. |
 | H3 | Devamsızlık ile G3 arasında negatif ilişki vardır. | İlişki yoktur. |
 
-**Sayıltı:** Veri setindeki not ve anket bilgilerinin öğrencilerin gerçek durumunu yansıttığı varsayılmıştır.
-**Sınırlılık:** Veri, Portekiz'deki iki devlet okulundan ve 2005–2006 öğretim yılından derlenmiştir; sonuçlar Türkiye'ye doğrudan genellenemez. Korelasyon nedensellik göstermez.
+Veri setindeki not ve anket bilgilerinin öğrencilerin gerçek durumunu gösterdiği varsayıldı. Veri Portekiz'deki iki devlet okulundan ve 2005-2006 öğretim yılından geldiği için sonuçlar Türkiye'ye doğrudan genellenemez. Korelasyon nedensellik göstermez.
 
 ## Veri seti
-- **Kaynak:** Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T
-- **Sayfa:** https://archive.ics.uci.edu/dataset/320/student+performance
-- **Lisans:** CC BY 4.0. Kaynak gösterilerek kullanılabilir.
-- **İçerik:** Matematik (n = 395) ve Portekizce (n = 649) dersleri; 33 değişken (demografik, sosyal, okulla ilgili değişkenler ve G1, G2, G3 notları). Eksik değer yoktur.
-- Ders kuralları gereği **kişilerden doğrudan veri toplanmamıştır**. Yalnızca açık erişimli ikincil veri kullanılmıştır.
-- Veri dosyaları depoya konmamıştır. Notebook çalıştırıldığında veri doğrudan UCI'den indirilir (bkz. [`veri/README.md`](veri/README.md)).
+Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T
+
+Veri seti [UCI sayfasından](https://archive.ics.uci.edu/dataset/320/student+performance) da indirilebilir. Lisansı CC BY 4.0, yani kaynak gösterilerek kullanılabiliyor. Matematik (n = 395) ve Portekizce (n = 649) dersleri için ayrı dosyalar var. Her dosyada öğrencinin ailesi, sosyal hayatı ve okuluyla ilgili bilgiler ile G1, G2 ve G3 notlarından oluşan 33 değişken bulunuyor, eksik değer yok.
+
+Ders kuralları gereği kişilerden veri toplanmadı, yalnızca bu açık veri kullanıldı. CSV dosyaları `veri/` klasöründe (bkz. [`veri/README.md`](veri/README.md)). Dosyalar yoksa kod veriyi UCI'den indiriyor.
 
 ## Yöntem
 | Adım | Yöntem / araç |
 |---|---|
 | Ortam | Google Colab, Python (pandas, SciPy, scikit-learn, matplotlib, seaborn) |
 | Betimsel analiz | Ortalama, standart sapma, medyan, frekans; histogram ve kutu grafikleri |
-| Hipotez testleri | Spearman sıra korelasyonu (sayısal/sıralı değişkenler), Mann–Whitney U (iki gruplu kategorik değişkenler); α = 0,05 |
+| Hipotez testleri | Spearman sıra korelasyonu (sayısal/sıralı değişkenler), Mann-Whitney U (iki gruplu kategorik değişkenler); α = 0,05 |
 | Tahmin | İkili sınıflandırma (geçti: G3 ≥ 10). Çoğunluk sınıfı (temel model), lojistik regresyon, karar ağacı, rastgele orman |
-| Değerlendirme | 10 katlı tabakalı çapraz doğrulama; doğruluk ve makro F1; permütasyon önemi |
+| Sınıf dengesizliği | Dengeli sınıf ağırlığı; iç içe çapraz doğrulama ile hiperparametre ayarı |
+| Not tahmini | Ridge regresyonu ve rastgele orman regresyonu |
+| Değerlendirme | 10 katlı çapraz doğrulama; doğruluk, dengeli doğruluk, makro F1; MAE, RMSE, R²; permütasyon önemi |
+| Yazılım testi | PyTest (8 senaryo, 18 test) |
 | Sürümleme | Git / GitHub |
 
-## İlk bulgular (Matematik dersi)
-- Öğrencilerin %67,1'i dersi geçmiştir. 38 öğrencinin G3 notu 0'dır.
-- **H2 desteklendi:** Geçmiş başarısızlık, G3 ile en güçlü ilişkili değişkendir (ρ = −0,36; p < 0,001).
-- **H1 desteklendi (zayıf ilişki):** Çalışma süresi ile G3 arasında ρ = 0,11 (p = 0,037).
-- **H3:** Tüm örneklemde anlamlı ilişki bulunmadı (ρ = 0,02; p = 0,73). G3 = 0 olan öğrencilerin hepsinin devamsızlığı 0 olarak kayıtlıdır. Bu öğrenciler çıkarıldığında beklenen negatif ilişki ortaya çıkmaktadır (ρ = −0,24; p < 0,001).
-- **Tahmin:** G1 ve G2 dahil edildiğinde lojistik regresyon %92,9 doğruluğa ulaşmaktadır. G1 ve G2 hariç tutulduğunda modeller, %67,1 doğruluklu temel modeli ancak sınırlı ölçüde geçebilmektedir (en iyi: %69,4). Erken tahmin daha zordur.
+## Bulgular
+| Hipotez | Matematik (n = 395) | Portekizce (n = 649) |
+|---|---|---|
+| H1: çalışma süresi (+) | ρ = 0,11; p = 0,037 → desteklendi (zayıf) | ρ = 0,28; p < 0,001 → desteklendi |
+| H2: geçmiş başarısızlık (−) | ρ = −0,36; p < 0,001 → desteklendi | ρ = −0,45; p < 0,001 → desteklendi |
+| H3: devamsızlık (−) | ρ = 0,02; p = 0,73 → desteklenmedi* | ρ = −0,16; p < 0,001 → desteklendi |
 
-Ayrıntılar: [`analiz/ogrenci_basarisi_analiz.ipynb`](analiz/ogrenci_basarisi_analiz.ipynb) · Sonuç tablosu: [`sonuclar_model.csv`](sonuclar_model.csv)
+\* G3 = 0 olan 38 öğrencinin hepsinin devamsızlığı 0 olarak kayıtlıdır. Bu öğrenciler çıkarıldığında ρ = −0,24 (p < 0,001) bulunur.
+
+G1 ve G2 notları modele verildiğinde lojistik regresyon iki derste de %92,9 doğruluğa ulaşıyor. Bu notlar çıkarılınca en iyi doğruluk Matematikte %69,4 (temel model %67,1), Portekizcede %85,1 (temel model %84,6). Portekizcede sınıf ağırlığı kullanmak lojistik regresyonun dengeli doğruluğunu 0,62'den 0,74'e çıkarıyor.
+
+Notun kendisini tahmin ederken rastgele ormanın ortalama mutlak hatası, G1 ve G2 ile Matematikte 0,98, Portekizcede 0,81 puan. Bu notlar olmadan hata 2,87 ve 2,01 puana çıkıyor.
+
+Tüm tablolar: [`sonuclar/`](sonuclar) · Şekiller: [`sekiller/`](sekiller)
+
+![Sınıf ağırlığının etkisi](sekiller/05_sinif_agirligi.png)
 
 ## Depo yapısı
 ```
 ├── README.md                 Proje özeti (bu dosya)
-├── analiz/                   Google Colab notebook'u
-├── sekiller/                 Analizin ürettiği grafikler
-├── uml/                      Use case, sınıf ve aktivite diyagramları (PNG + SVG)
-├── veri/                     Veri kaynağı ve lisans notu
-├── rapor/                    Vize raporu
-└── sonuclar_model.csv        Model karşılaştırma sonuçları
+├── requirements.txt          Kullanılan kütüphaneler
+├── analiz/                   Google Colab notebook'u (çıktılarıyla birlikte)
+├── src/
+│   ├── ogrenci_analiz.py     Analiz fonksiyonları
+│   ├── final_analiz.py       Final tablolarını üretir
+│   └── sekil_ciz.py          05-07 numaralı şekilleri çizer
+├── tests/                    PyTest senaryoları (TS1-TS8)
+├── sonuclar/                 Sonuç tabloları (CSV) ve PyTest HTML raporu
+├── sekiller/                 Grafikler ve test ekran görüntüsü
+├── uml/                      Use case, sınıf ve aktivite diyagramları
+├── makale/                   IEEE makalesi (LaTeX kaynağı ve PDF)
+├── veri/                     Veri dosyaları, kaynak ve lisans notu
+└── sonuclar_model.csv        Vize aşamasındaki model karşılaştırması
 ```
 
-## Nasıl çalıştırılır?
-1. `analiz/ogrenci_basarisi_analiz.ipynb` dosyasını Google Colab'da açın (*File → Open notebook → GitHub*).
-2. *Runtime → Run all* ile tüm hücreleri çalıştırın. Veri UCI'den otomatik olarak indirilir; ek kurulum gerekmez.
-3. Sonuçlar `rastgele_tohum = 42` ile sabitlendiği için tekrarlanabilir.
+## Kurulum ve çalıştırma
+Google Colab'da çalıştırmak için yukarıdaki "Colab'da aç" rozetine tıklayıp *Runtime → Run all* seçin. İlk hücre depoyu indirir, başka bir kurulum gerekmez.
+
+Kendi bilgisayarınızda (Python 3.10 veya üzeri):
+```bash
+git clone https://github.com/merveuluser/ogrenci-basarisi-analizi.git
+cd ogrenci-basarisi-analizi
+pip install -r requirements.txt
+python src/final_analiz.py     # tabloları ve şekilleri üretir (birkaç dakika)
+pytest -v                      # testleri çalıştırır
+```
+Rastgele tohum 42 olarak sabit. Kütüphane sürümleriniz farklıysa sonuçlar biraz oynayabilir.
+
+## Testler
+| No | Tür | Neyi sınar? |
+|---|---|---|
+| TS1 | Birim, kara kutu | Geçme notunun sınır değerleri (0, 9, 10, 11, 20) |
+| TS2 | Birim, kara kutu | Geçersiz notlarda hata verilmesi (−1, 21) |
+| TS3 | Birim, beyaz kutu | Hipotez karar fonksiyonunun dalları |
+| TS4 | Birim | Senaryo B'de G1 ve G2'nin girdiden çıkarılması |
+| TS5 | Entegrasyon | Ön işleme çıktısının boyutu ve ölçeklenmesi |
+| TS6 | Entegrasyon | Veri yükleme ve doğrulama |
+| TS7 | Sistem | Vize bulgularının yeniden üretilmesi |
+| TS8 | Sistem | Uçtan uca modelleme |
+
+Son çalıştırma: 18 testin 18'i geçti. Rapor: [`sonuclar/test_raporu.html`](sonuclar/test_raporu.html)
 
 ## Literatür (özet)
 | Kaynak | Veri | Yöntem | Projeye katkısı |
@@ -79,14 +119,7 @@ Ayrıntılar: [`analiz/ogrenci_basarisi_analiz.ipynb`](analiz/ogrenci_basarisi_a
 | Credé vd. (2010) | Meta-analiz | Devam ile notlar arasındaki ilişki | H3'ün kuramsal dayanağı |
 | Aydın (2025); Zilyas & Yılmaz (2023) | Türkçe çalışmalar | Özellik seçimi, RF, CART | Türkçe literatürde benzer yaklaşımlar |
 
-Tam künyeler vize raporunun kaynakça bölümündedir.
-
-## Planlanan adımlar (finale kadar)
-- [ ] Sınıf dengesizliğine yönelik yöntemler (sınıf ağırlığı, eşik ayarı)
-- [ ] Hiperparametre ayarı ve ek modellerin denenmesi
-- [ ] G3'ün sayısal tahmini (regresyon)
-- [ ] İki dersin karşılaştırmalı analizi
-- [ ] Bulguların literatürle tartışılması ve final raporu
+Tam künyeler makalenin kaynakça bölümündedir.
 
 ## Yapay zekâ kullanımı beyanı
-Kodun ve diyagramların ilk taslağının hazırlanmasında yapay zekâ destekli bir asistandan (Claude) yararlanılmıştır. Analiz sonuçları kod çalıştırılarak elde edilmiştir. Kaynak künyeleri DOI ve yayıncı sayfaları üzerinden doğrulanmıştır.
+Kodun, testlerin, diyagramların ve makale taslağının hazırlanmasında, metinlerin dilinin düzenlenmesinde yapay zekâ destekli bir asistandan (Claude) yararlanılmıştır. Analiz sonuçları kod çalıştırılarak elde edilmiştir.
